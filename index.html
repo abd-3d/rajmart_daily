@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#14532d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Dukan Hisab" />
+  <meta name="description" content="Daily money management for your dairy & provision store" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+  <title>Dukan Hisab</title>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header" id="app-header">
+    <div class="header-left">
+      <div class="shop-name" id="header-shop-name">Dukan Hisab</div>
+      <div class="shop-sub" id="header-shop-sub">Loading…</div>
+    </div>
+    <div class="header-right">
+      <div class="live-time" id="live-time"></div>
+      <div class="live-date" id="live-date"></div>
+    </div>
+  </header>
+
+  <!-- Page: Dashboard -->
+  <main id="page-dashboard" class="page active">
+    <div class="summary-strip" id="summary-strip">
+      <div class="summary-tile green">
+        <span class="tile-label">Aaj Ki Kamai</span>
+        <span class="tile-value" id="sum-income">₹0</span>
+      </div>
+      <div class="summary-tile red">
+        <span class="tile-label">Kharcha</span>
+        <span class="tile-value" id="sum-expense">₹0</span>
+      </div>
+      <div class="summary-tile gold">
+        <span class="tile-label">Net Baaki</span>
+        <span class="tile-value" id="sum-net">₹0</span>
+      </div>
+    </div>
+
+    <div class="section-label">Aaj Ka Hisab</div>
+    <div class="money-buckets">
+      <div class="bucket" id="bucket-dabba">
+        <div class="bucket-icon">📦</div>
+        <div class="bucket-name">Dabba</div>
+        <div class="bucket-desc">Daily store</div>
+        <div class="bucket-amount" id="dabba-total">₹0</div>
+      </div>
+      <div class="bucket" id="bucket-galla">
+        <div class="bucket-icon">🏪</div>
+        <div class="bucket-name">Galla</div>
+        <div class="bucket-desc">Aaj ka vyapar</div>
+        <div class="bucket-amount" id="galla-total">₹0</div>
+      </div>
+      <div class="bucket" id="bucket-online">
+        <div class="bucket-icon">📲</div>
+        <div class="bucket-name">Online</div>
+        <div class="bucket-desc">UPI / Digital</div>
+        <div class="bucket-amount" id="online-total">₹0</div>
+      </div>
+    </div>
+
+    <div class="section-label">Aaj Ki Entries</div>
+    <div id="today-entries-list" class="entries-preview"></div>
+    <button class="view-all-btn" onclick="App.navigate('ledger')">Sab Entries Dekho →</button>
+  </main>
+
+  <!-- Page: Entry -->
+  <main id="page-entry" class="page">
+    <div class="entry-tabs">
+      <button class="etab active" id="etab-income" onclick="Entry.switchTab('income')">
+        ↑ Aamdani
+      </button>
+      <button class="etab" id="etab-expense" onclick="Entry.switchTab('expense')">
+        ↓ Kharcha
+      </button>
+    </div>
+
+    <form class="entry-form card" id="entry-form" onsubmit="Entry.submit(event)">
+      <div class="form-row">
+        <label>Dukan / Store</label>
+        <select id="ef-store" required>
+          <option value="">— Chuniye —</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>Salesman</label>
+        <select id="ef-salesman">
+          <option value="">— Optional —</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>Paisa Ka Zariya</label>
+        <div class="bucket-radio-group">
+          <label class="brad"><input type="radio" name="bucket" value="galla" checked /> 🏪 Galla</label>
+          <label class="brad"><input type="radio" name="bucket" value="dabba" /> 📦 Dabba</label>
+          <label class="brad"><input type="radio" name="bucket" value="online" /> 📲 Online</label>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Payment Type</label>
+        <div class="bucket-radio-group">
+          <label class="brad"><input type="radio" name="paytype" value="cash" checked /> 💵 Cash</label>
+          <label class="brad"><input type="radio" name="paytype" value="online" /> 📲 UPI</label>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Raqam (₹)</label>
+        <input type="number" id="ef-amount" placeholder="0.00" min="0" step="0.01" required />
+      </div>
+      <div class="form-row">
+        <label>Vivaran (Description)</label>
+        <input type="text" id="ef-desc" placeholder="e.g. Dudh, Kiryana, etc." />
+      </div>
+      <div class="form-row">
+        <label>Samay</label>
+        <input type="time" id="ef-time" />
+      </div>
+      <button type="submit" class="submit-btn" id="entry-submit-btn">+ Aamdani Darj Karo</button>
+    </form>
+  </main>
+
+  <!-- Page: Ledger -->
+  <main id="page-ledger" class="page">
+    <div class="ledger-filters">
+      <input type="date" id="ledger-date-filter" class="date-filter" />
+      <select id="ledger-bucket-filter" class="bucket-filter">
+        <option value="">Sab Bucket</option>
+        <option value="galla">Galla</option>
+        <option value="dabba">Dabba</option>
+        <option value="online">Online</option>
+      </select>
+    </div>
+    <div class="ledger-summary-row" id="ledger-summary-row"></div>
+    <div id="ledger-list" class="ledger-list"></div>
+  </main>
+
+  <!-- Page: Staff -->
+  <main id="page-staff" class="page">
+    <div class="staff-section">
+      <div class="section-label">Dukan Ki Jaankari</div>
+      <div class="card" id="shop-info-card">
+        <div class="form-row">
+          <label>Dukan Ka Naam</label>
+          <input type="text" id="si-name" placeholder="e.g. Shree Dairy & Store" />
+        </div>
+        <div class="form-row">
+          <label>Maalik Ka Naam</label>
+          <input type="text" id="si-owner" placeholder="Owner name" />
+        </div>
+        <div class="form-row">
+          <label>Phone</label>
+          <input type="tel" id="si-phone" placeholder="Mobile number" />
+        </div>
+        <div class="form-row">
+          <label>Pata (Address)</label>
+          <input type="text" id="si-address" placeholder="Shop address" />
+        </div>
+        <button class="submit-btn" onclick="Staff.saveShopInfo()">💾 Bachao</button>
+      </div>
+
+      <div class="section-label" style="margin-top:20px">Salesman List</div>
+      <div id="salesman-list" class="salesman-list"></div>
+      <div class="card add-staff-card">
+        <div class="form-row">
+          <label>Naam</label>
+          <input type="text" id="ns-name" placeholder="Salesman naam" />
+        </div>
+        <div class="form-row">
+          <label>Phone</label>
+          <input type="tel" id="ns-phone" placeholder="Mobile" />
+        </div>
+        <div class="form-row">
+          <label>Role</label>
+          <input type="text" id="ns-role" placeholder="e.g. Delivery, Counter" />
+        </div>
+        <button class="submit-btn secondary" onclick="Staff.addSalesman()">+ Salesman Jodo</button>
+      </div>
+
+      <div class="section-label" style="margin-top:20px">Store / Dukan List</div>
+      <div id="store-list" class="salesman-list"></div>
+      <div class="card add-staff-card">
+        <div class="form-row">
+          <label>Store Naam</label>
+          <input type="text" id="nst-name" placeholder="e.g. Dairy Section" />
+        </div>
+        <div class="form-row">
+          <label>Prakar (Type)</label>
+          <select id="nst-type">
+            <option value="dairy">Dairy</option>
+            <option value="provision">Provision</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <button class="submit-btn secondary" onclick="Staff.addStore()">+ Store Jodo</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Page: Calculator (End-of-Day) -->
+  <main id="page-calc" class="page">
+    <div class="section-label">Din Ka Ant — Hisab</div>
+    <div class="eod-summary card" id="eod-summary-card">
+      <div class="eod-row">
+        <span>💵 Cash Aamdani</span><span id="eod-cash-in">₹0</span>
+      </div>
+      <div class="eod-row">
+        <span>💵 Cash Kharcha</span><span id="eod-cash-out">₹0</span>
+      </div>
+      <div class="eod-row bold">
+        <span>💵 Net Cash</span><span id="eod-net-cash">₹0</span>
+      </div>
+      <div class="eod-divider"></div>
+      <div class="eod-row">
+        <span>📲 Online Aamdani</span><span id="eod-upi-in">₹0</span>
+      </div>
+      <div class="eod-row">
+        <span>📲 Online Kharcha</span><span id="eod-upi-out">₹0</span>
+      </div>
+      <div class="eod-row bold">
+        <span>📲 Net Online</span><span id="eod-net-upi">₹0</span>
+      </div>
+      <div class="eod-divider"></div>
+      <div class="eod-row grand">
+        <span>🏆 Kul Hisab</span><span id="eod-grand">₹0</span>
+      </div>
+    </div>
+
+    <div class="section-label">Note Bundler Calculator</div>
+    <div class="card note-calc-card">
+      <p class="note-hint">Neeche diye gaye amount enter karo — system batayega kaise notes bante hain</p>
+      <div class="form-row">
+        <label>Rakam Enter Karo (₹)</label>
+        <input type="number" id="nc-amount" placeholder="e.g. 15750" min="0" oninput="Calc.computeNotes()" />
+      </div>
+      <div class="note-grid" id="note-grid">
+        <div class="note-header">Note</div><div class="note-header">Kitne</div><div class="note-header">Value</div>
+      </div>
+      <div class="note-total-row">
+        <span>Remaining</span><span id="nc-remaining">₹0</span>
+      </div>
+      <button class="submit-btn secondary" style="margin-top:12px" onclick="Calc.fillFromEOD()">
+        📥 Aaj Ka Amount Bharо
+      </button>
+    </div>
+
+    <div class="section-label" style="margin-top:8px">Bucket-wise Input Override</div>
+    <div class="card">
+      <p class="note-hint">Manual check — buckets mein actual kitna hai?</p>
+      <div class="form-row">
+        <label>📦 Dabba (Actual)</label>
+        <input type="number" id="ov-dabba" placeholder="0" oninput="Calc.computeVariance()" />
+      </div>
+      <div class="form-row">
+        <label>🏪 Galla (Actual)</label>
+        <input type="number" id="ov-galla" placeholder="0" oninput="Calc.computeVariance()" />
+      </div>
+      <div class="form-row">
+        <label>📲 Online (Actual)</label>
+        <input type="number" id="ov-online" placeholder="0" oninput="Calc.computeVariance()" />
+      </div>
+      <div id="variance-result" class="variance-result"></div>
+    </div>
+  </main>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-dashboard" onclick="App.navigate('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </button>
+    <button class="nav-btn" id="nav-entry" onclick="App.navigate('entry')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      Entry
+    </button>
+    <button class="nav-btn" id="nav-ledger" onclick="App.navigate('ledger')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 10h16M4 14h10M4 18h7"/></svg>
+      Ledger
+    </button>
+    <button class="nav-btn" id="nav-calc" onclick="App.navigate('calc')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="10" y2="10"/><line x1="14" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="14" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="10" y2="18"/><line x1="14" y1="18" x2="16" y2="18"/></svg>
+      Calculator
+    </button>
+    <button class="nav-btn" id="nav-staff" onclick="App.navigate('staff')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><line x1="16" y1="11" x2="22" y2="11"/><line x1="19" y1="8" x2="19" y2="14"/></svg>
+      Staff
+    </button>
+  </nav>
+
+  <script src="js/store.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/pages/dashboard.js"></script>
+  <script src="js/pages/entry.js"></script>
+  <script src="js/pages/ledger.js"></script>
+  <script src="js/pages/staff.js"></script>
+  <script src="js/pages/calculator.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
